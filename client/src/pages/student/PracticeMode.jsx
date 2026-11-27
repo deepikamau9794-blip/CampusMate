@@ -49,8 +49,8 @@ export default function PracticeMode() {
       if (difficulty !== 'All') params.difficulty = difficulty;
 
       const res = await apiClient.get('/practice/questions', { params });
-      if (res.data.success) {
-        setQuestions(res.data.data);
+      if (res.data?.success) {
+        setQuestions(Array.isArray(res.data.data) ? res.data.data : []);
       }
     } catch (err) {
       console.error('[Fetch Practice Questions Error]', err);
@@ -62,13 +62,13 @@ export default function PracticeMode() {
   const fetchStats = async () => {
     try {
       const res = await apiClient.get('/practice/stats');
-      if (res.data.success) {
+      if (res.data?.success && res.data.stats) {
         setStats(res.data.stats);
       }
     } catch (_) {}
   };
 
-  const currentQ = questions[currentIdx];
+  const currentQ = Array.isArray(questions) ? questions[currentIdx] : undefined;
 
   const handleSubmitAnswer = async () => {
     if (!selectedAnswer.trim() || !currentQ) return;

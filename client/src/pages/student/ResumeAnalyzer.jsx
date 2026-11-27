@@ -50,8 +50,8 @@ export default function ResumeAnalyzer() {
     try {
       setLoadingHistory(true);
       const res = await apiClient.get('/resumes/history');
-      if (res.data.success) {
-        setHistory(res.data.data);
+      if (res.data?.success) {
+        setHistory(Array.isArray(res.data.data) ? res.data.data : []);
       }
     } catch (err) {
       console.error('[Fetch Resume History Error]', err);

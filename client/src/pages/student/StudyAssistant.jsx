@@ -45,8 +45,8 @@ export default function StudyAssistant() {
   const fetchSubjects = async () => {
     try {
       const res = await apiClient.get('/study/subjects');
-      if (res.data.success) {
-        setSubjects(res.data.data);
+      if (res.data?.success) {
+        setSubjects(Array.isArray(res.data.data) ? res.data.data : []);
       }
     } catch (_) {}
   };
@@ -55,10 +55,11 @@ export default function StudyAssistant() {
     try {
       setLoadingSessions(true);
       const res = await apiClient.get(`/study/sessions?subject=${sub}`);
-      if (res.data.success) {
-        setSessions(res.data.data);
-        if (res.data.data.length > 0 && !activeSession) {
-          selectSession(res.data.data[0]);
+      if (res.data?.success) {
+        const list = Array.isArray(res.data.data) ? res.data.data : [];
+        setSessions(list);
+        if (list.length > 0 && !activeSession) {
+          selectSession(list[0]);
         }
       }
     } catch (err) {
@@ -73,8 +74,8 @@ export default function StudyAssistant() {
     try {
       setLoadingMessages(true);
       const res = await apiClient.get(`/study/sessions/${session.id}`);
-      if (res.data.success) {
-        setMessages(res.data.data);
+      if (res.data?.success) {
+        setMessages(Array.isArray(res.data.data) ? res.data.data : []);
       }
     } catch (err) {
       error('Failed to load session messages.');

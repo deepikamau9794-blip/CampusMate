@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import apiClient from '../../api/apiClient';
 import StatusBadge from '../../components/common/StatusBadge';
 import Loader from '../../components/common/Loader';
@@ -10,14 +10,16 @@ export default function MyBooks() {
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('active'); // 'active' | 'history'
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchMyBooks() {
       try {
         setLoading(true);
         const res = await apiClient.get('/library/my-books');
-        if (res.data.success) {
-          setIssues(res.data.data);
+        if (res.data?.success) {
+          const list = Array.isArray(res.data.data) ? res.data.data : [];
+          setIssues(list);
         }
       } catch (err) {
         console.error('[My Books Error]', err);
@@ -28,8 +30,9 @@ export default function MyBooks() {
     fetchMyBooks();
   }, []);
 
-  const activeIssues = issues.filter((i) => i.status === 'ISSUED');
-  const pastIssues = issues.filter((i) => i.status === 'RETURNED');
+  const safeIssues = Array.isArray(issues) ? issues : [];
+  const activeIssues = safeIssues.filter((i) => i.status === 'ISSUED');
+  const pastIssues = safeIssues.filter((i) => i.status === 'RETURNED');
 
   const totalOutstandingFines = activeIssues.reduce((sum, item) => sum + (item.liveFine || 0), 0);
 
@@ -87,7 +90,7 @@ export default function MyBooks() {
             title="No books currently issued"
             description="You have no active book loans from the college library."
             actionLabel="Browse Library Catalog"
-            onAction={() => (window.location.href = '/library')}
+            onAction={() => navigate('/library')}
           />
         ) : (
           <div className="space-y-4">

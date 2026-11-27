@@ -60,8 +60,8 @@ export default function LibraryCatalog() {
       if (availableOnly) params.availableOnly = 'true';
 
       const res = await apiClient.get('/library/books', { params });
-      if (res.data.success) {
-        setBooks(res.data.data);
+      if (res.data?.success) {
+        setBooks(Array.isArray(res.data.data) ? res.data.data : []);
       }
     } catch (err) {
       console.error('[Fetch Books Error]', err);

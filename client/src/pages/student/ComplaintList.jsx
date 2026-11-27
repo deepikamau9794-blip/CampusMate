@@ -40,8 +40,8 @@ export default function ComplaintList() {
         if (search) params.search = search;
 
         const res = await apiClient.get('/complaints', { params });
-        if (res.data.success) {
-          setComplaints(res.data.data);
+        if (res.data?.success) {
+          setComplaints(Array.isArray(res.data.data) ? res.data.data : []);
         }
       } catch (err) {
         console.error('[Complaint List Error]', err);
